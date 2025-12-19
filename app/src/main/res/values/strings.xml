@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">UnifiedApp</string>
+    <string name="seats_available">%d seats available</string>
+</resources>

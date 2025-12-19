@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "953580581258",
+    "project_id": "unifiedapp-db19f",
+    "storage_bucket": "unifiedapp-db19f.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:953580581258:android:6c4bef594249548cc1d873",
+        "android_client_info": {
+          "package_name": "com.example.unifiedapp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBViJqPRikzDvBJ3DQOHeshZ4fu860z-Uk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
