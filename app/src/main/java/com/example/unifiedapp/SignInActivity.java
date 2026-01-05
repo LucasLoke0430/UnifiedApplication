@@ -162,7 +162,6 @@ public class SignInActivity extends AppCompatActivity {
 
                             // Navigation to next screen (uncomment when ready)
                             startActivity(new Intent(SignInActivity.this, LocationSelectionActivity.class));
-                            finish();
 
                         } else {
                             // Login failure

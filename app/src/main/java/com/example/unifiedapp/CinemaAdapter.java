@@ -20,13 +20,14 @@ import java.util.List;
 
 public class CinemaAdapter extends RecyclerView.Adapter<CinemaAdapter.CinemaViewHolder> {
 
-    private final Context context;
+    private final Activity activity;
     private List<Cinema> cinemaList;
+
     private static final String PREFS_NAME = "CinemaPrefs";
     private static final String KEY_SELECTED_CINEMA_ID = "selected_cinema_id";
 
-    public CinemaAdapter(Context context, List<Cinema> cinemaList) {
-        this.context = context;
+    public CinemaAdapter(Activity activity, List<Cinema> cinemaList) {
+        this.activity = activity;
         this.cinemaList = cinemaList;
     }
 
@@ -38,7 +39,8 @@ public class CinemaAdapter extends RecyclerView.Adapter<CinemaAdapter.CinemaView
     @NonNull
     @Override
     public CinemaViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View view = LayoutInflater.from(context).inflate(R.layout.item_location_card, parent, false);
+        View view = LayoutInflater.from(activity)
+                .inflate(R.layout.item_location_card, parent, false);
         return new CinemaViewHolder(view);
     }
 
@@ -46,9 +48,17 @@ public class CinemaAdapter extends RecyclerView.Adapter<CinemaAdapter.CinemaView
     public void onBindViewHolder(@NonNull CinemaViewHolder holder, int position) {
         Cinema cinema = cinemaList.get(position);
 
-        holder.tvLocationTitle.setText(cinema.getName());
-        holder.tvChainName.setText(cinema.getChainName());
-        holder.tvAddress.setText(cinema.getAddress());
+        holder.tvLocationTitle.setText(
+                cinema.getName() != null ? cinema.getName() : "Unknown Cinema"
+        );
+
+        holder.tvChainName.setText(
+                cinema.getChainName() != null ? cinema.getChainName() : "-"
+        );
+
+        holder.tvAddress.setText(
+                cinema.getAddress() != null ? cinema.getAddress() : "-"
+        );
 
         if (cinema.getDistance() > 0) {
             holder.tvDistance.setText(String.format("%.1f km away", cinema.getDistance()));
@@ -56,26 +66,30 @@ public class CinemaAdapter extends RecyclerView.Adapter<CinemaAdapter.CinemaView
             holder.tvDistance.setText("Distance unknown");
         }
 
-        holder.btnSelect.setOnClickListener(v -> {
-            String selectedId = cinema.getCinemaId();
-            SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
-            prefs.edit().putString(KEY_SELECTED_CINEMA_ID, selectedId).apply();
-
-            // Send result back to Home
-            Intent resultIntent = new Intent();
-            resultIntent.putExtra("selectedCinema", cinema.getName());
-            ((Activity) context).setResult(Activity.RESULT_OK, resultIntent);
-            ((Activity) context).finish();
-
-            Toast.makeText(context, "Selected: " + cinema.getName(), Toast.LENGTH_SHORT).show();
-        });
-
+        holder.btnSelect.setOnClickListener(v -> selectCinema(cinema));
         holder.cardView.setOnClickListener(v -> holder.btnSelect.performClick());
+    }
+
+    private void selectCinema(Cinema cinema) {
+        if (cinema == null) return;
+
+        SharedPreferences prefs = activity.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        prefs.edit()
+                .putString(KEY_SELECTED_CINEMA_ID, cinema.getCinemaId())
+                .apply();
+
+        Intent resultIntent = new Intent();
+        resultIntent.putExtra("selectedCinema", cinema.getName());
+
+        activity.setResult(Activity.RESULT_OK, resultIntent);
+        activity.finish();
+
+        Toast.makeText(activity, "Selected: " + cinema.getName(), Toast.LENGTH_SHORT).show();
     }
 
     @Override
     public int getItemCount() {
-        return cinemaList.size();
+        return cinemaList != null ? cinemaList.size() : 0;
     }
 
     static class CinemaViewHolder extends RecyclerView.ViewHolder {
